@@ -1,6 +1,41 @@
 import { resolve } from 'node:path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+function inlineCssPlugin(): Plugin {
+  return {
+    name: 'inline-css',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const cssToDelete = new Set<string>();
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== 'asset' || !chunk.fileName.endsWith('.html')) continue;
+        let html = typeof chunk.source === 'string' ? chunk.source : chunk.source.toString();
+        html = html.replace(
+          /<link\s+rel="stylesheet"[^>]*href="(\.\/assets\/[^"]+\.css)"[^>]*>/g,
+          (match, href: string) => {
+            const assetKey = href.replace(/^\.\//, '');
+            const cssAsset = bundle[assetKey];
+            if (!cssAsset || cssAsset.type !== 'asset') return match;
+            const rawCss =
+              typeof cssAsset.source === 'string' ? cssAsset.source : cssAsset.source.toString();
+            const rewrittenCss = rawCss.replace(
+              /url\((['"]?)\.\/([^)'"]+)\1\)/g,
+              'url($1./assets/$2$1)',
+            );
+            cssToDelete.add(assetKey);
+            return `<style>${rewrittenCss}</style>`;
+          },
+        );
+        chunk.source = html;
+      }
+      for (const key of cssToDelete) {
+        delete bundle[key];
+      }
+    },
+  };
+}
 
 export default defineConfig({
   base: './',
@@ -64,13 +99,14 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,woff}'],
-        globIgnores: ['**/.htaccess'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globIgnores: ['**/.htaccess', '**/.well-known/**'],
         navigateFallback: null,
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
       },
     }),
+    inlineCssPlugin(),
   ],
 });

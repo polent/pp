@@ -5,9 +5,9 @@ import { initPwaUpdates } from './pwa/register';
 import { hydrateIcons } from './ui/icons';
 
 const LANG_ACTIVE_CLASS =
-  'px-gutter-sm py-1 rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change';
+  'min-h-6 px-gutter-sm py-1 rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change';
 const LANG_INACTIVE_CLASS =
-  'px-gutter-sm py-1 rounded-full font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
+  'min-h-6 px-gutter-sm py-1 rounded-full font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
 
 function setText(selector: string, value: string): void {
   const el = document.querySelector<HTMLElement>(selector);

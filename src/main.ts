@@ -34,9 +34,9 @@ const SHELL_CLASSES: Record<ShellColor, { bg: string; theme: string }> = {
 };
 
 const LANG_ACTIVE_CLASS =
-  'px-gutter-sm py-1 rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change';
+  'min-h-6 px-gutter-sm py-1 rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change';
 const LANG_INACTIVE_CLASS =
-  'px-gutter-sm py-1 rounded-full font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
+  'min-h-6 px-gutter-sm py-1 rounded-full font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
 
 function getEl<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -209,12 +209,15 @@ function main(): void {
     );
 
     document.querySelectorAll<HTMLElement>('[data-shell]').forEach((b) => {
-      if (b.dataset.shell === validKey) {
-        b.classList.add('border-2', 'border-light-on-surface');
-        b.classList.remove('border', 'border-light-outline');
+      const swatch = b.querySelector<HTMLElement>('[data-shell-swatch]') ?? b;
+      const isSelected = b.dataset.shell === validKey;
+      b.setAttribute('aria-pressed', String(isSelected));
+      if (isSelected) {
+        swatch.classList.add('border-2', 'border-light-on-surface');
+        swatch.classList.remove('border', 'border-light-outline');
       } else {
-        b.classList.remove('border-2', 'border-light-on-surface');
-        b.classList.add('border', 'border-light-outline');
+        swatch.classList.remove('border-2', 'border-light-on-surface');
+        swatch.classList.add('border', 'border-light-outline');
       }
     });
     saveState(state);

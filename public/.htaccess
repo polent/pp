@@ -3,6 +3,7 @@ FileETag MTime Size
 
 <IfModule mod_mime.c>
   AddType application/manifest+json .webmanifest
+  AddType application/json .json
 </IfModule>
 
 <IfModule mod_expires.c>
@@ -21,8 +22,8 @@ FileETag MTime Size
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 
-  # Unhashed entry HTML and PWA control files: always revalidate with ETag
-  <FilesMatch "^(index\.html|how-to-use\.html|sw\.js|registerSW\.js|manifest\.webmanifest)$">
+  # Unhashed entry HTML and PWA/discovery control files: always revalidate with ETag
+  <FilesMatch "^(index\.html|how-to-use\.html|sw\.js|registerSW\.js|manifest\.webmanifest|ard\.json)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 

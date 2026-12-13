@@ -181,20 +181,28 @@
     <header class="w-full flex items-center justify-between gap-gutter-sm pt-gutter-xs">
       <!-- Language Toggle (EN / DE) -->
       <div class="inline-flex items-center rounded-full bg-light-surface-container p-0.5 border border-light-outline-variant" role="group" aria-label="Language">
-        <button id="lang-en" type="button" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="px-gutter-sm py-1 rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">
+        <button id="lang-en" type="button" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="min-h-6 px-gutter-sm py-1 rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">
           <span data-design-text-token="label-sm">EN</span>
         </button>
-        <button id="lang-de" type="button" data-component-id="chip-action-inactive" data-component-type="chip" data-component-variant="action" class="px-gutter-sm py-1 rounded-full font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+        <button id="lang-de" type="button" data-component-id="chip-action-inactive" data-component-type="chip" data-component-variant="action" class="min-h-6 px-gutter-sm py-1 rounded-full font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
           <span data-design-text-token="label-sm">DE</span>
         </button>
       </div>
 
       <!-- Shell Color Switcher Pill -->
-      <div class="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container px-gutter-sm py-1 border border-light-outline-variant" role="group" aria-label="Shell color">
-        <button type="button" data-shell="mint" aria-label="Pastel Mint" class="w-4 h-4 rounded-full bg-shell-mint border-2 border-light-on-surface transition-transform duration-button-press active:scale-90"></button>
-        <button type="button" data-shell="purple" aria-label="Atomic Purple" class="w-4 h-4 rounded-full bg-shell-purple border border-light-outline transition-transform duration-button-press active:scale-90"></button>
-        <button type="button" data-shell="beige" aria-label="Retro Beige" class="w-4 h-4 rounded-full bg-shell-beige border border-light-outline transition-transform duration-button-press active:scale-90"></button>
-        <button type="button" data-shell="pink" aria-label="Bubblegum Pink" class="w-4 h-4 rounded-full bg-shell-pink border border-light-outline transition-transform duration-button-press active:scale-90"></button>
+      <div class="inline-flex items-center gap-0.5 rounded-full bg-light-surface-container px-1.5 py-0.5 border border-light-outline-variant" role="group" aria-label="Shell color">
+        <button type="button" data-shell="mint" aria-label="Pastel Mint" aria-pressed="true" class="inline-flex items-center justify-center w-6 h-6 rounded-full transition-transform duration-button-press active:scale-90">
+          <span data-shell-swatch class="w-4 h-4 rounded-full bg-shell-mint border-2 border-light-on-surface" aria-hidden="true"></span>
+        </button>
+        <button type="button" data-shell="purple" aria-label="Atomic Purple" aria-pressed="false" class="inline-flex items-center justify-center w-6 h-6 rounded-full transition-transform duration-button-press active:scale-90">
+          <span data-shell-swatch class="w-4 h-4 rounded-full bg-shell-purple border border-light-outline" aria-hidden="true"></span>
+        </button>
+        <button type="button" data-shell="beige" aria-label="Retro Beige" aria-pressed="false" class="inline-flex items-center justify-center w-6 h-6 rounded-full transition-transform duration-button-press active:scale-90">
+          <span data-shell-swatch class="w-4 h-4 rounded-full bg-shell-beige border border-light-outline" aria-hidden="true"></span>
+        </button>
+        <button type="button" data-shell="pink" aria-label="Bubblegum Pink" aria-pressed="false" class="inline-flex items-center justify-center w-6 h-6 rounded-full transition-transform duration-button-press active:scale-90">
+          <span data-shell-swatch class="w-4 h-4 rounded-full bg-shell-pink border border-light-outline" aria-hidden="true"></span>
+        </button>
       </div>
 
       <!-- Sound & Notification Pills -->
@@ -235,16 +243,16 @@
             <div id="lcd-glass" class="lcd-screen-glass w-full rounded-md bg-lcd-bg p-gutter-xs flex flex-col gap-1 transition-colors duration-state-change">
               <!-- Top LCD Status Icon Row (Feed, Play, Clean, Medicine) -->
               <div class="grid grid-cols-4 gap-1 px-1 py-0.5 border-b border-lcd-pixel/20">
-                <button type="button" data-lcd-idx="0" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Feed">
+                <button type="button" data-lcd-idx="0" class="lcd-icon min-h-6 flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Feed">
                   <span data-icon="restaurant" class="icon-svg text-title-sm" aria-hidden="true"></span>
                 </button>
-                <button type="button" data-lcd-idx="1" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Play">
+                <button type="button" data-lcd-idx="1" class="lcd-icon min-h-6 flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Play">
                   <span data-icon="sports_esports" class="icon-svg text-title-sm" aria-hidden="true"></span>
                 </button>
-                <button type="button" data-lcd-idx="2" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Clean">
+                <button type="button" data-lcd-idx="2" class="lcd-icon min-h-6 flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Clean">
                   <span data-icon="cleaning_services" class="icon-svg text-title-sm" aria-hidden="true"></span>
                 </button>
-                <button type="button" data-lcd-idx="3" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Medicine">
+                <button type="button" data-lcd-idx="3" class="lcd-icon min-h-6 flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Medicine">
                   <span data-icon="medical_services" class="icon-svg text-title-sm" aria-hidden="true"></span>
                 </button>
               </div>
@@ -256,16 +264,16 @@
 
               <!-- Bottom LCD Status Icon Row (Lights, Status, Discipline, Attention) -->
               <div class="grid grid-cols-4 gap-1 px-1 py-0.5 border-t border-lcd-pixel/20">
-                <button type="button" data-lcd-idx="4" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Lights">
+                <button type="button" data-lcd-idx="4" class="lcd-icon min-h-6 flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Lights">
                   <span data-icon="lightbulb" class="icon-svg text-title-sm" aria-hidden="true"></span>
                 </button>
-                <button type="button" data-lcd-idx="5" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Status">
+                <button type="button" data-lcd-idx="5" class="lcd-icon min-h-6 flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Status">
                   <span data-icon="monitoring" class="icon-svg text-title-sm" aria-hidden="true"></span>
                 </button>
-                <button type="button" data-lcd-idx="6" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Discipline">
+                <button type="button" data-lcd-idx="6" class="lcd-icon min-h-6 flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Discipline">
                   <span data-icon="campaign" class="icon-svg text-title-sm" aria-hidden="true"></span>
                 </button>
-                <div id="lcd-attention" class="flex items-center justify-center py-0.5 text-lcd-pixel/25 transition-colors" aria-label="Attention indicator">
+                <div id="lcd-attention" role="img" class="flex items-center justify-center py-0.5 text-lcd-pixel/25 transition-colors" aria-label="Attention indicator">
                   <span data-icon="priority_high" class="icon-svg text-title-sm" aria-hidden="true"></span>
                 </div>
               </div>

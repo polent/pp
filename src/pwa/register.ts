@@ -11,7 +11,7 @@ export function initPwaUpdates(): void {
   let lastCheckAt = 0;
 
   registerSW({
-    immediate: true,
+    immediate: false,
     onRegisteredSW(_swUrl, registration) {
       if (!registration) return;
 

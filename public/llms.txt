@@ -1,0 +1,15 @@
+# PocketPal
+
+> PocketPal is a retro 1990s-inspired virtual pet Progressive Web App (PWA) that runs 100% offline on the user's device with no server, no accounts, and no external network requests.
+
+PocketPal simulates a tactile handheld pixel-LCD pet (MK-96) with real-time evolution (Egg, Baby, Teen, Adult), seven care actions (Feed, Play mini-game, Clean, Medicine, Lights, Status, Discipline), three physical buttons (A Select, B Confirm, C Cancel), four switchable shell colors (Pastel Mint, Atomic Purple, Retro Beige, Bubblegum Pink), Web Audio API piezo sound effects, haptic feedback, and English/German localization. All pet state and preferences stay in browser `localStorage`.
+
+## Pages
+
+- [PocketPal App](https://pp.polente.de/): Play the offline retro virtual pet PWA directly in the browser or install it to the home screen.
+- [How to Use](https://pp.polente.de/how-to-use.html): Reference guide covering the three hardware buttons, LCD care icons, life cycle timings, alerts, and local-only storage.
+
+## Optional
+
+- [Imprint](https://polente.de/impressum): Publisher and legal imprint for polent.
+- [MIT License](https://opensource.org/licenses/MIT): Open-source license used by PocketPal.

@@ -100,7 +100,13 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        globIgnores: ['**/.htaccess', '**/.well-known/**'],
+        globIgnores: [
+          '**/.htaccess',
+          '**/.well-known/**',
+          '**/robots.txt',
+          '**/sitemap.xml',
+          '**/llms.txt',
+        ],
         navigateFallback: null,
         cleanupOutdatedCaches: true,
         clientsClaim: true,

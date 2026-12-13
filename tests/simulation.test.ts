@@ -107,4 +107,37 @@ describe('applyElapsedTime', () => {
     state.dead = true;
     expect(needsCare(state)).toBe(false);
   });
+
+  it('resets lastTick and clamps timestamps on backwards clock skew', () => {
+    const start = 100_000;
+    const state = createDefaultState(start);
+    state.stage = 1;
+    state.bornAt = 100_000;
+    state.lastTick = 100_000;
+    state.zeroHealthAt = 95_000;
+
+    const skewedNow = 90_000;
+    const skewed = applyElapsedTime(state, skewedNow);
+    expect(skewed.changed).toBe(true);
+    expect(skewed.events).toEqual([]);
+    expect(state.lastTick).toBe(skewedNow);
+    expect(state.bornAt).toBe(skewedNow);
+    expect(state.zeroHealthAt).toBe(skewedNow);
+
+    const next = applyElapsedTime(state, skewedNow + 60_000, () => 0.99);
+    expect(next.changed).toBe(true);
+    expect(state.hunger).toBeCloseTo(85 - 1.8, 5);
+  });
+
+  it('returns changed=false and does not mutate lastTick when dead', () => {
+    const start = 10_000;
+    const state = createDefaultState(start);
+    state.stage = 2;
+    state.dead = true;
+    state.lastTick = start;
+
+    const res = applyElapsedTime(state, start + 60_000);
+    expect(res).toEqual({ changed: false, events: [] });
+    expect(state.lastTick).toBe(start);
+  });
 });

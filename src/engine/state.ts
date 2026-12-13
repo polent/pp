@@ -98,6 +98,58 @@ function getDefaultStorage(): StorageLike | null {
   }
 }
 
+const VALID_SHELLS: ReadonlySet<string> = new Set(['mint', 'purple', 'beige', 'pink']);
+
+function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(max, Math.max(min, value))
+    : fallback;
+}
+
+function sanitizeTimestamp(value: unknown, now: number, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+    ? Math.min(now, value)
+    : fallback;
+}
+
+export function sanitizeState(raw: unknown, now: number = Date.now()): PetState {
+  const defaults = createDefaultState(now);
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return defaults;
+  }
+  const obj = raw as Record<string, unknown>;
+  const stageVal = obj.stage;
+  const stage: PetStage =
+    stageVal === 0 || stageVal === 1 || stageVal === 2 || stageVal === 3 ? stageVal : defaults.stage;
+
+  return {
+    lang: obj.lang === 'de' ? 'de' : 'en',
+    shell: typeof obj.shell === 'string' && VALID_SHELLS.has(obj.shell) ? (obj.shell as ShellColor) : defaults.shell,
+    muted: typeof obj.muted === 'boolean' ? obj.muted : defaults.muted,
+    stage,
+    bornAt: sanitizeTimestamp(obj.bornAt, now, defaults.bornAt),
+    lastTick: sanitizeTimestamp(obj.lastTick, now, defaults.lastTick),
+    hunger: clampNumber(obj.hunger, 0, 100, defaults.hunger),
+    happiness: clampNumber(obj.happiness, 0, 100, defaults.happiness),
+    discipline: clampNumber(obj.discipline, 0, 100, defaults.discipline),
+    energy: clampNumber(obj.energy, 0, 100, defaults.energy),
+    health: clampNumber(obj.health, 0, 100, defaults.health),
+    weight: clampNumber(obj.weight, 1, 99, defaults.weight),
+    poopCount: Math.round(clampNumber(obj.poopCount, 0, 2, defaults.poopCount)),
+    poopTimerSec: clampNumber(obj.poopTimerSec, 0, 3600, defaults.poopTimerSec),
+    sick: typeof obj.sick === 'boolean' ? obj.sick : defaults.sick,
+    sleeping: typeof obj.sleeping === 'boolean' ? obj.sleeping : defaults.sleeping,
+    dead: typeof obj.dead === 'boolean' ? obj.dead : defaults.dead,
+    zeroHealthAt:
+      obj.zeroHealthAt === null
+        ? null
+        : typeof obj.zeroHealthAt === 'number' && Number.isFinite(obj.zeroHealthAt) && obj.zeroHealthAt >= 0
+          ? Math.min(now, obj.zeroHealthAt)
+          : null,
+    eggProgress: clampNumber(obj.eggProgress, 0, 12, defaults.eggProgress),
+  };
+}
+
 export function loadState(
   storage: StorageLike | null = getDefaultStorage(),
   now: number = Date.now(),
@@ -106,8 +158,8 @@ export function loadState(
   try {
     const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return createDefaultState(now);
-    const parsed = JSON.parse(raw) as Partial<PetState>;
-    return Object.assign(createDefaultState(now), parsed);
+    const parsed: unknown = JSON.parse(raw);
+    return sanitizeState(parsed, now);
   } catch {
     return createDefaultState(now);
   }

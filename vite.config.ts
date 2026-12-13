@@ -1,8 +1,11 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 function inlineCssPlugin(): Plugin {
+  const styleHashes = new Set<string>();
   return {
     name: 'inline-css',
     apply: 'build',
@@ -12,27 +15,37 @@ function inlineCssPlugin(): Plugin {
       for (const chunk of Object.values(bundle)) {
         if (chunk.type !== 'asset' || !chunk.fileName.endsWith('.html')) continue;
         let html = typeof chunk.source === 'string' ? chunk.source : chunk.source.toString();
-        html = html.replace(
-          /<link\s+rel="stylesheet"[^>]*href="(\.\/assets\/[^"]+\.css)"[^>]*>/g,
-          (match, href: string) => {
-            const assetKey = href.replace(/^\.\//, '');
-            const cssAsset = bundle[assetKey];
-            if (!cssAsset || cssAsset.type !== 'asset') return match;
-            const rawCss =
-              typeof cssAsset.source === 'string' ? cssAsset.source : cssAsset.source.toString();
-            const rewrittenCss = rawCss.replace(
-              /url\((['"]?)\.\/([^)'"]+)\1\)/g,
-              'url($1./assets/$2$1)',
-            );
-            cssToDelete.add(assetKey);
-            return `<style>${rewrittenCss}</style>`;
-          },
-        );
+        html = html.replace(/<link\b[^>]*>/gi, (tag) => {
+          if (!/\brel\s*=\s*["']stylesheet["']/i.test(tag)) return tag;
+          const hrefMatch = /\bhref\s*=\s*["'](\.?\/?assets\/[^"']+\.css)["']/i.exec(tag);
+          if (!hrefMatch) return tag;
+          const assetKey = hrefMatch[1].replace(/^\.\//, '');
+          const cssAsset = bundle[assetKey];
+          if (!cssAsset || cssAsset.type !== 'asset') return tag;
+          const rawCss =
+            typeof cssAsset.source === 'string' ? cssAsset.source : cssAsset.source.toString();
+          const rewrittenCss = rawCss.replace(
+            /url\((['"]?)\.\/([^)'"]+)\1\)/g,
+            'url($1./assets/$2$1)',
+          );
+          const digest = createHash('sha256').update(rewrittenCss, 'utf8').digest('base64');
+          styleHashes.add(`sha256-${digest}`);
+          cssToDelete.add(assetKey);
+          return `<style>${rewrittenCss}</style>`;
+        });
         chunk.source = html;
       }
       for (const key of cssToDelete) {
         delete bundle[key];
       }
+    },
+    closeBundle() {
+      const htaccessPath = resolve(import.meta.dirname, 'dist', '.htaccess');
+      if (!existsSync(htaccessPath)) return;
+      const hashDirective = [...styleHashes].map((h) => `'${h}'`).join(' ');
+      const current = readFileSync(htaccessPath, 'utf8');
+      const updated = current.replace('__CSP_STYLE_HASH__', hashDirective);
+      writeFileSync(htaccessPath, updated, 'utf8');
     },
   };
 }
@@ -54,15 +67,9 @@ export default defineConfig({
   },
   plugins: [
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       injectRegister: null,
-      includeAssets: [
-        'icons/icon.svg',
-        'icons/apple-touch-icon.png',
-        'icons/icon-192.png',
-        'icons/icon-512.png',
-        'icons/icon-maskable-512.png',
-      ],
+      includeManifestIcons: false,
       manifest: {
         name: 'PocketPal Virtual Pet',
         short_name: 'PocketPal',
@@ -106,11 +113,11 @@ export default defineConfig({
           '**/robots.txt',
           '**/sitemap.xml',
           '**/llms.txt',
+          '**/og-image.png',
         ],
         navigateFallback: null,
         cleanupOutdatedCaches: true,
         clientsClaim: true,
-        skipWaiting: true,
       },
     }),
     inlineCssPlugin(),

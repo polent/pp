@@ -1,5 +1,5 @@
 import './styles/main.css';
-import { playSfx, triggerHaptic } from './audio/sfx';
+import { playSfx, triggerHaptic, unlockAudio } from './audio/sfx';
 import { I18N } from './data/i18n';
 import {
   advanceGameRound,
@@ -14,12 +14,13 @@ import {
   loadState,
   resetPetKeepingPrefs,
   saveState,
+  STORAGE_KEY,
   type Lang,
   type ShellColor,
 } from './engine/state';
-import { hydrateIcons, setIcon } from './ui/icons';
 import { initPwaUpdates } from './pwa/register';
-import { renderLCD } from './ui/lcdRenderer';
+import { hydrateIcons, setIcon } from './ui/icons';
+import { describeLCD, renderLCD } from './ui/lcdRenderer';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -38,28 +39,103 @@ const LANG_ACTIVE_CLASS =
 const LANG_INACTIVE_CLASS =
   'min-h-6 px-gutter-sm py-1 rounded-full font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
 
+const PASSIVE_SAVE_INTERVAL_MS = 15_000;
+
 function getEl<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Missing element #${id}`);
   return el as T;
 }
 
+function isIosDevice(): boolean {
+  const ua = navigator.userAgent || '';
+  return (
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
 function main(): void {
-  initPwaUpdates();
   hydrateIcons();
 
   let state = loadState();
   const ui = createInitialUiState();
   let gameTimerId: number | null = null;
+  let lastSavedAt = 0;
+  let dirty = false;
+  let lastLcdLabel = '';
+  let lastLiveText = '';
   let deferredPrompt: BeforeInstallPromptEvent | null = null;
   let isInstalled =
     window.matchMedia?.('(display-mode: standalone)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
+  const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let reducedMotion = motionQuery?.matches ?? false;
+
   const canvas = getEl<HTMLCanvasElement>('lcd-canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D context unavailable');
   const lcdCtx = ctx;
+
+  // Cached DOM references
+  const lcdIcons = Array.from(document.querySelectorAll<HTMLElement>('.lcd-icon'));
+  const shellBtns = Array.from(document.querySelectorAll<HTMLElement>('[data-shell]'));
+  const attnEl = getEl<HTMLElement>('lcd-attention');
+  const ledEl = getEl<HTMLElement>('led-alert');
+  const glassEl = getEl<HTMLElement>('lcd-glass');
+  const liveEl = getEl<HTMLElement>('lcd-live');
+  const deviceShell = getEl<HTMLElement>('device-shell');
+  const metaTheme = getEl<HTMLMetaElement>('meta-theme-color');
+  const groupLang = getEl<HTMLElement>('group-lang');
+  const groupShell = getEl<HTMLElement>('group-shell');
+  const btnEn = getEl<HTMLButtonElement>('lang-en');
+  const btnDe = getEl<HTMLButtonElement>('lang-de');
+  const btnSound = getEl<HTMLButtonElement>('btn-sound');
+  const iconSound = getEl<HTMLElement>('icon-sound');
+  const btnNotify = getEl<HTMLButtonElement>('btn-notify');
+  const iconNotify = getEl<HTMLElement>('icon-notify');
+  const btnHelp = getEl<HTMLAnchorElement>('btn-help');
+  const hwBtnA = getEl<HTMLButtonElement>('hw-btn-a');
+  const hwBtnB = getEl<HTMLButtonElement>('hw-btn-b');
+  const hwBtnC = getEl<HTMLButtonElement>('hw-btn-c');
+  const lblBtnA = getEl<HTMLElement>('lbl-btn-a');
+  const lblBtnB = getEl<HTMLElement>('lbl-btn-b');
+  const lblBtnC = getEl<HTMLElement>('lbl-btn-c');
+  const pwaBanner = getEl<HTMLElement>('pwa-banner');
+  const pwaTitle = getEl<HTMLElement>('pwa-title');
+  const pwaDesc = getEl<HTMLElement>('pwa-desc');
+  const btnInstall = getEl<HTMLButtonElement>('btn-install');
+  const lblInstall = getEl<HTMLElement>('lbl-install');
+  const btnResetTrigger = getEl<HTMLButtonElement>('btn-reset-trigger');
+  const lblLocalOnly = getEl<HTMLElement>('lbl-local-only');
+  const linkImprint = getEl<HTMLAnchorElement>('link-imprint');
+  const modalInstall = getEl<HTMLDialogElement>('modal-install');
+  const modalInstallTitle = getEl<HTMLElement>('modal-install-title');
+  const modalInstallDesc = getEl<HTMLElement>('modal-install-desc');
+  const modalInstallClose = getEl<HTMLButtonElement>('modal-install-close');
+  const modalInstallSteps = getEl<HTMLElement>('modal-install-steps');
+  const modalInstallOk = getEl<HTMLButtonElement>('modal-install-ok');
+  const lblModalOk = getEl<HTMLElement>('lbl-modal-ok');
+  const modalReset = getEl<HTMLDialogElement>('modal-reset');
+  const modalResetTitle = getEl<HTMLElement>('modal-reset-title');
+  const modalResetText = getEl<HTMLElement>('modal-reset-text');
+  const modalResetCancel = getEl<HTMLButtonElement>('modal-reset-cancel');
+  const lblResetCancel = getEl<HTMLElement>('lbl-reset-cancel');
+  const modalResetConfirm = getEl<HTMLButtonElement>('modal-reset-confirm');
+  const lblResetConfirm = getEl<HTMLElement>('lbl-reset-confirm');
+
+  const pwaUpdater = initPwaUpdates(
+    () => ui.mode === 'idle' && !modalInstall.open && !modalReset.open,
+  );
+
+  function persistState(force: boolean = false, now: number = Date.now()): void {
+    dirty = true;
+    if (!force && now - lastSavedAt < PASSIVE_SAVE_INTERVAL_MS) return;
+    saveState(state);
+    lastSavedAt = now;
+    dirty = false;
+  }
 
   function clearGameTimer(): void {
     if (gameTimerId !== null) {
@@ -75,66 +151,79 @@ function main(): void {
   }
 
   function updateLCDIcons(): void {
-    document.querySelectorAll<HTMLElement>('.lcd-icon').forEach((el) => {
+    const aria = I18N[state.lang].aria;
+    for (const el of lcdIcons) {
       const idx = Number(el.dataset.lcdIdx);
       if (idx === ui.selectedIcon) {
-        el.classList.remove('text-lcd-pixel/35');
-        el.classList.add('text-lcd-pixel', 'bg-lcd-pixel/15');
+        el.classList.remove('text-lcd-pixel/70');
+        el.classList.add('text-lcd-pixel', 'bg-lcd-pixel/15', 'ring-1', 'ring-lcd-pixel/60');
+        el.setAttribute('aria-current', 'true');
       } else {
-        el.classList.add('text-lcd-pixel/35');
-        el.classList.remove('text-lcd-pixel', 'bg-lcd-pixel/15');
+        el.classList.add('text-lcd-pixel/70');
+        el.classList.remove('text-lcd-pixel', 'bg-lcd-pixel/15', 'ring-1', 'ring-lcd-pixel/60');
+        el.removeAttribute('aria-current');
       }
-    });
+    }
 
     const careNeeded = needsCare(state);
-    const attnEl = getEl<HTMLElement>('lcd-attention');
-    const ledEl = getEl<HTMLElement>('led-alert');
+    attnEl.setAttribute('aria-label', careNeeded ? aria.attentionActive : aria.attentionIdle);
     if (careNeeded) {
-      attnEl.classList.remove('text-lcd-pixel/25');
+      attnEl.classList.remove('text-lcd-pixel/60');
       attnEl.classList.add('text-lcd-pixel');
       ledEl.classList.remove('bg-light-on-surface/20');
       ledEl.classList.add('bg-light-error');
     } else {
-      attnEl.classList.add('text-lcd-pixel/25');
+      attnEl.classList.add('text-lcd-pixel/60');
       attnEl.classList.remove('text-lcd-pixel');
       ledEl.classList.add('bg-light-on-surface/20');
       ledEl.classList.remove('bg-light-error');
     }
 
-    const glass = getEl<HTMLElement>('lcd-glass');
     if (state.sleeping) {
-      glass.classList.remove('bg-lcd-bg');
-      glass.classList.add('bg-lcd-bg-sleep');
+      glassEl.classList.remove('bg-lcd-bg');
+      glassEl.classList.add('bg-lcd-bg-sleep');
     } else {
-      glass.classList.add('bg-lcd-bg');
-      glass.classList.remove('bg-lcd-bg-sleep');
+      glassEl.classList.add('bg-lcd-bg');
+      glassEl.classList.remove('bg-lcd-bg-sleep');
     }
   }
 
-  function redraw(): void {
+  function redraw(announce: boolean = false, now: number = Date.now()): void {
     updateLCDIcons();
-    renderLCD(lcdCtx, state, ui, Date.now());
+    renderLCD(lcdCtx, state, ui, now, reducedMotion);
+
+    const summary = describeLCD(state, ui, now);
+    if (summary !== lastLcdLabel) {
+      canvas.setAttribute('aria-label', summary);
+      lastLcdLabel = summary;
+    }
+    if (announce && summary !== lastLiveText) {
+      liveEl.textContent = summary;
+      lastLiveText = summary;
+    }
+
+    pwaUpdater.applyPendingUpdate();
   }
 
   function handleEffects(effects: ActionEffects): void {
     if (effects.cancelGameTimer) clearGameTimer();
     if (effects.haptic !== undefined) triggerHaptic(effects.haptic);
-    if (effects.sfx) playSfx(effects.sfx, state.muted);
+    if (effects.sfx) playSfx(effects.sfx, state.muted, true);
     if (effects.flashKey) {
       showFlash(I18N[state.lang].lcd[effects.flashKey], effects.flashDurationMs);
     }
-    if (effects.save) saveState(state);
+    if (effects.save) persistState(true);
     if (effects.scheduleNextRound) {
       clearGameTimer();
       gameTimerId = window.setTimeout(() => {
         gameTimerId = null;
         if (ui.mode !== 'game') return;
         const finished = advanceGameRound(state, ui);
-        if (finished) saveState(state);
-        redraw();
+        if (finished) persistState(true);
+        redraw(true);
       }, 900);
     }
-    redraw();
+    redraw(true);
   }
 
   function maybeHungryVibration(now: number): void {
@@ -142,7 +231,37 @@ function main(): void {
     if (now - ui.lastHungryBuzzAt < 30000) return;
     ui.lastHungryBuzzAt = now;
     triggerHaptic([160, 80, 160]);
-    playSfx('hungryPeep', state.muted);
+    playSfx('hungryPeep', state.muted, false);
+  }
+
+  function showNotificationMessage(msg: string): void {
+    const showFallback = (): void => {
+      try {
+        new Notification('PocketPal', { body: msg, icon: './icons/icon-192.png' });
+      } catch {
+        // Ignore notification errors in restricted contexts
+      }
+    };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready
+        .then((reg) => {
+          if (typeof reg.showNotification === 'function') {
+            return reg.showNotification('PocketPal', {
+              body: msg,
+              icon: './icons/icon-192.png',
+            });
+          }
+          showFallback();
+          return undefined;
+        })
+        .catch(() => {
+          showFallback();
+        });
+      return;
+    }
+
+    showFallback();
   }
 
   function maybeSendNotification(now: number): void {
@@ -155,27 +274,23 @@ function main(): void {
     else if (state.hunger < 25) msg = t.notifHungry;
     if (msg) {
       ui.lastNotifAt = now;
-      try {
-        new Notification('PocketPal', { body: msg });
-      } catch {
-        // Ignore notification errors in restricted contexts
-      }
+      showNotificationMessage(msg);
     }
   }
 
-  function tickSimulation(now: number = Date.now()): void {
+  function tickSimulation(now: number = Date.now()): boolean {
     const res = applyElapsedTime(state, now);
-    if (!res.changed) return;
+    if (!res.changed) return false;
 
     for (const ev of res.events) {
       if (ev === 'hatched') {
-        playSfx('hatch', state.muted);
+        playSfx('hatch', state.muted, false);
         showFlash(I18N[state.lang].lcd.hatching, 1800);
       } else if (ev === 'died') {
         clearGameTimer();
         ui.mode = 'idle';
         ui.selectedIcon = -1;
-        playSfx('farewell', state.muted);
+        playSfx('farewell', state.muted, false);
       }
     }
 
@@ -183,32 +298,28 @@ function main(): void {
       maybeHungryVibration(now);
       maybeSendNotification(now);
     }
-    saveState(state);
+
+    persistState(res.events.length > 0, now);
+    return res.events.length > 0;
   }
 
   function updateInstallButton(): void {
-    const btn = getEl<HTMLButtonElement>('btn-install');
-    const lbl = getEl<HTMLElement>('lbl-install');
     const t = I18N[state.lang];
-    btn.disabled = isInstalled;
-    lbl.textContent = isInstalled ? t.installedBtn : t.installBtn;
+    btnInstall.disabled = isInstalled;
+    lblInstall.textContent = isInstalled ? t.installedBtn : t.installBtn;
   }
 
-  function applyShell(shellKey: string): void {
+  function applyShell(shellKey: string, persist: boolean = true): void {
     const validKey: ShellColor = shellKey in SHELL_CLASSES ? (shellKey as ShellColor) : 'mint';
     state.shell = validKey;
-    const el = getEl<HTMLElement>('device-shell');
-    Object.values(SHELL_CLASSES).forEach((c) => el.classList.remove(c.bg));
-    el.classList.add(SHELL_CLASSES[validKey].bg);
-    if (validKey === 'purple') el.classList.add('device-casing-atomic');
-    else el.classList.remove('device-casing-atomic');
+    Object.values(SHELL_CLASSES).forEach((c) => deviceShell.classList.remove(c.bg));
+    deviceShell.classList.add(SHELL_CLASSES[validKey].bg);
+    if (validKey === 'purple') deviceShell.classList.add('device-casing-atomic');
+    else deviceShell.classList.remove('device-casing-atomic');
 
-    getEl<HTMLMetaElement>('meta-theme-color').setAttribute(
-      'content',
-      SHELL_CLASSES[validKey].theme,
-    );
+    metaTheme.setAttribute('content', SHELL_CLASSES[validKey].theme);
 
-    document.querySelectorAll<HTMLElement>('[data-shell]').forEach((b) => {
+    for (const b of shellBtns) {
       const swatch = b.querySelector<HTMLElement>('[data-shell-swatch]') ?? b;
       const isSelected = b.dataset.shell === validKey;
       b.setAttribute('aria-pressed', String(isSelected));
@@ -219,32 +330,89 @@ function main(): void {
         swatch.classList.remove('border-2', 'border-light-on-surface');
         swatch.classList.add('border', 'border-light-outline');
       }
-    });
-    saveState(state);
+    }
+    if (persist) persistState(true);
   }
 
-  function applyLanguage(lang: Lang): void {
+  function updateAudioIcon(): void {
+    const aria = I18N[state.lang].aria;
+    setIcon(iconSound, state.muted ? 'volume_off' : 'volume_up');
+    btnSound.setAttribute('aria-pressed', String(!state.muted));
+    btnSound.setAttribute('aria-label', state.muted ? aria.soundOff : aria.soundOn);
+  }
+
+  function updateNotifyIcon(): void {
+    const aria = I18N[state.lang].aria;
+    const supported = typeof Notification !== 'undefined';
+    const perm = supported ? Notification.permission : 'denied';
+    const granted = supported && perm === 'granted';
+    setIcon(iconNotify, granted ? 'notifications_active' : 'notifications_off');
+    btnNotify.setAttribute('aria-pressed', String(granted));
+    if (!supported) {
+      btnNotify.setAttribute('aria-label', aria.notifyUnsupported);
+    } else if (perm === 'denied') {
+      btnNotify.setAttribute('aria-label', aria.notifyDenied);
+    } else {
+      btnNotify.setAttribute('aria-label', granted ? aria.notifyEnabled : aria.notifyEnable);
+    }
+  }
+
+  function applyLanguage(lang: Lang, persist: boolean = true): void {
     state.lang = lang === 'de' ? 'de' : 'en';
     const t = I18N[state.lang];
+    const aria = t.aria;
     document.documentElement.lang = state.lang;
-    getEl('lbl-btn-a').textContent = t.select;
-    getEl('lbl-btn-b').textContent = t.confirm;
-    getEl('lbl-btn-c').textContent = t.cancel;
-    getEl('pwa-title').textContent = t.installTitle;
-    getEl('pwa-desc').textContent = t.installDesc;
-    updateInstallButton();
-    getEl('modal-install-title').textContent = t.modalInstallTitle;
-    getEl('modal-install-desc').textContent = t.modalInstallDesc;
-    getEl('lbl-modal-ok').textContent = t.modalOk;
-    getEl('modal-reset-title').textContent = t.resetTitle;
-    getEl('modal-reset-text').textContent = t.resetText;
-    getEl('lbl-reset-cancel').textContent = t.resetCancel;
-    getEl('lbl-reset-confirm').textContent = t.resetConfirm;
-    getEl('lbl-local-only').textContent = t.localOnly;
-    getEl('link-imprint').textContent = t.imprint;
+    document.title = t.pageTitle;
 
-    const btnEn = getEl('lang-en');
-    const btnDe = getEl('lang-de');
+    lblBtnA.textContent = t.select;
+    lblBtnB.textContent = t.confirm;
+    lblBtnC.textContent = t.cancel;
+    hwBtnA.setAttribute('aria-label', aria.btnA);
+    hwBtnB.setAttribute('aria-label', aria.btnB);
+    hwBtnC.setAttribute('aria-label', aria.btnC);
+
+    groupLang.setAttribute('aria-label', aria.langGroup);
+    groupShell.setAttribute('aria-label', aria.shellGroup);
+    const shellLabels: Record<ShellColor, string> = {
+      mint: aria.shellMint,
+      purple: aria.shellPurple,
+      beige: aria.shellBeige,
+      pink: aria.shellPink,
+    };
+    for (const b of shellBtns) {
+      const key = b.dataset.shell as ShellColor | undefined;
+      if (key && key in shellLabels) {
+        b.setAttribute('aria-label', shellLabels[key]);
+      }
+    }
+    for (const el of lcdIcons) {
+      const idx = Number(el.dataset.lcdIdx);
+      if (idx >= 0 && idx < aria.lcdIcons.length) {
+        el.setAttribute('aria-label', aria.lcdIcons[idx]);
+      }
+    }
+
+    btnHelp.setAttribute('aria-label', aria.help);
+    ledEl.setAttribute('title', aria.ledAlert);
+    pwaBanner.setAttribute('aria-label', aria.installBanner);
+    btnResetTrigger.setAttribute('aria-label', aria.resetPet);
+    modalInstallClose.setAttribute('aria-label', aria.closeDialog);
+
+    pwaTitle.textContent = t.installTitle;
+    pwaDesc.textContent = t.installDesc;
+    updateInstallButton();
+    modalInstallTitle.textContent = t.modalInstallTitle;
+    modalInstallDesc.textContent = t.modalInstallDesc;
+    lblModalOk.textContent = t.modalOk;
+    modalResetTitle.textContent = t.resetTitle;
+    modalResetText.textContent = t.resetText;
+    lblResetCancel.textContent = t.resetCancel;
+    lblResetConfirm.textContent = t.resetConfirm;
+    lblLocalOnly.textContent = t.localOnly;
+    linkImprint.textContent = t.imprint;
+
+    btnEn.setAttribute('aria-pressed', String(state.lang === 'en'));
+    btnDe.setAttribute('aria-pressed', String(state.lang === 'de'));
     if (state.lang === 'en') {
       btnEn.className = LANG_ACTIVE_CLASS;
       btnDe.className = LANG_INACTIVE_CLASS;
@@ -252,40 +420,34 @@ function main(): void {
       btnDe.className = LANG_ACTIVE_CLASS;
       btnEn.className = LANG_INACTIVE_CLASS;
     }
-    saveState(state);
-    renderLCD(lcdCtx, state, ui, Date.now());
-  }
 
-  function updateAudioIcon(): void {
-    setIcon(getEl('icon-sound'), state.muted ? 'volume_off' : 'volume_up');
-  }
-
-  function updateNotifyIcon(): void {
-    const granted =
-      typeof Notification !== 'undefined' && Notification.permission === 'granted';
-    setIcon(
-      getEl('icon-notify'),
-      granted ? 'notifications_active' : 'notifications_off',
-    );
+    updateAudioIcon();
+    updateNotifyIcon();
+    if (persist) persistState(true);
+    redraw(true);
   }
 
   // Hardware buttons A, B, C
-  getEl('hw-btn-a').addEventListener('click', () => {
+  hwBtnA.addEventListener('click', () => {
+    unlockAudio();
     handleEffects(pressA(state, ui));
   });
-  getEl('hw-btn-b').addEventListener('click', () => {
+  hwBtnB.addEventListener('click', () => {
+    unlockAudio();
     const res = pressB(state, ui, Date.now());
     state = res.state;
     handleEffects(res.effects);
   });
-  getEl('hw-btn-c').addEventListener('click', () => {
+  hwBtnC.addEventListener('click', () => {
+    unlockAudio();
     handleEffects(pressC(ui));
   });
 
   // Direct tap on LCD top/bottom icons
-  document.querySelectorAll<HTMLElement>('.lcd-icon').forEach((btn) => {
+  for (const btn of lcdIcons) {
     btn.addEventListener('click', () => {
       if (state.dead || state.stage === 0) return;
+      unlockAudio();
       clearGameTimer();
       ui.mode = 'idle';
       ui.gameResult = null;
@@ -294,33 +456,51 @@ function main(): void {
       state = res.state;
       handleEffects(res.effects);
     });
-  });
+  }
 
   // Shell color buttons
-  document.querySelectorAll<HTMLElement>('[data-shell]').forEach((btn) => {
+  for (const btn of shellBtns) {
     btn.addEventListener('click', () => {
       triggerHaptic(12);
-      applyShell(btn.dataset.shell ?? 'mint');
+      applyShell(btn.dataset.shell ?? 'mint', true);
     });
-  });
+  }
 
   // Language buttons
-  getEl('lang-en').addEventListener('click', () => applyLanguage('en'));
-  getEl('lang-de').addEventListener('click', () => applyLanguage('de'));
+  btnEn.addEventListener('click', () => applyLanguage('en', true));
+  btnDe.addEventListener('click', () => applyLanguage('de', true));
 
   // Sound & Notifications
-  getEl('btn-sound').addEventListener('click', () => {
+  btnSound.addEventListener('click', () => {
     state.muted = !state.muted;
     updateAudioIcon();
-    if (!state.muted) playSfx('select', state.muted);
-    saveState(state);
+    if (!state.muted) {
+      unlockAudio();
+      playSfx('select', state.muted, true);
+    }
+    persistState(true);
   });
 
-  getEl('btn-notify').addEventListener('click', () => {
-    if (typeof Notification === 'undefined') return;
+  btnNotify.addEventListener('click', () => {
+    const t = I18N[state.lang].lcd;
+    if (typeof Notification === 'undefined') {
+      showFlash(t.notifUnsupported, 1400);
+      redraw(true);
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      updateNotifyIcon();
+      showFlash(t.notifDenied, 1400);
+      redraw(true);
+      return;
+    }
     Notification.requestPermission()
-      .then(() => {
+      .then((perm) => {
         updateNotifyIcon();
+        if (perm === 'denied') {
+          showFlash(t.notifDenied, 1400);
+          redraw(true);
+        }
       })
       .catch(() => {});
   });
@@ -337,8 +517,7 @@ function main(): void {
     updateInstallButton();
   });
 
-  const modalInstall = getEl<HTMLDialogElement>('modal-install');
-  getEl('btn-install').addEventListener('click', () => {
+  btnInstall.addEventListener('click', () => {
     if (isInstalled) return;
     if (deferredPrompt) {
       deferredPrompt
@@ -359,56 +538,81 @@ function main(): void {
     const ua = navigator.userAgent || '';
     const t = I18N[state.lang];
     let steps = t.desktopSteps;
-    if (/iPad|iPhone|iPod/.test(ua)) steps = t.iosSteps;
+    if (isIosDevice()) steps = t.iosSteps;
     else if (/Android/.test(ua)) steps = t.androidSteps;
-    const stepsEl = getEl('modal-install-steps');
-    stepsEl.textContent = steps;
-    stepsEl.style.whiteSpace = 'pre-line';
+    modalInstallSteps.textContent = steps;
     modalInstall.showModal();
   });
-  getEl('modal-install-close').addEventListener('click', () => modalInstall.close());
-  getEl('modal-install-ok').addEventListener('click', () => modalInstall.close());
+  modalInstallClose.addEventListener('click', () => modalInstall.close());
+  modalInstallOk.addEventListener('click', () => modalInstall.close());
+  modalInstall.addEventListener('close', () => pwaUpdater.applyPendingUpdate());
 
   // Reset Modal
-  const modalReset = getEl<HTMLDialogElement>('modal-reset');
-  getEl('btn-reset-trigger').addEventListener('click', () => modalReset.showModal());
-  getEl('modal-reset-cancel').addEventListener('click', () => modalReset.close());
-  getEl('modal-reset-confirm').addEventListener('click', () => {
+  btnResetTrigger.addEventListener('click', () => modalReset.showModal());
+  modalResetCancel.addEventListener('click', () => modalReset.close());
+  modalResetConfirm.addEventListener('click', () => {
+    unlockAudio();
     clearGameTimer();
     state = resetPetKeepingPrefs(state, Date.now());
     ui.mode = 'idle';
     ui.selectedIcon = -1;
     ui.gameResult = null;
-    saveState(state);
+    persistState(true);
     modalReset.close();
-    redraw();
+    redraw(true);
+  });
+  modalReset.addEventListener('close', () => pwaUpdater.applyPendingUpdate());
+
+  // Multi-tab sync
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORAGE_KEY) return;
+    clearGameTimer();
+    state = loadState();
+    ui.mode = 'idle';
+    ui.selectedIcon = -1;
+    ui.gameResult = null;
+    applyShell(state.shell, false);
+    applyLanguage(state.lang, false);
+    redraw(true);
+  });
+
+  motionQuery?.addEventListener?.('change', (e) => {
+    reducedMotion = e.matches;
+    redraw(false);
   });
 
   // Init & Loop
-  applyShell(state.shell);
-  applyLanguage(state.lang);
-  updateAudioIcon();
-  updateNotifyIcon();
+  applyShell(state.shell, false);
+  applyLanguage(state.lang, false);
   tickSimulation(Date.now());
-  redraw();
+  redraw(true);
 
   if (document.fonts?.ready) {
     document.fonts.ready.then(() => {
-      renderLCD(lcdCtx, state, ui, Date.now());
+      renderLCD(lcdCtx, state, ui, Date.now(), reducedMotion);
     });
   }
 
   document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (dirty) persistState(true);
+      return;
+    }
     if (document.visibilityState === 'visible') {
-      tickSimulation(Date.now());
-      redraw();
+      const importantEvent = tickSimulation(Date.now());
+      redraw(importantEvent);
     }
   });
 
+  window.addEventListener('pagehide', () => {
+    if (dirty) persistState(true);
+  });
+
   window.setInterval(() => {
+    if (document.hidden) return;
     ui.animFrame += 1;
-    tickSimulation(Date.now());
-    redraw();
+    const importantEvent = tickSimulation(Date.now());
+    redraw(importantEvent);
   }, 650);
 }
 

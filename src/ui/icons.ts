@@ -50,7 +50,7 @@ export function setIcon(el: HTMLElement, name: IconName): void {
 export function hydrateIcons(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>('[data-icon]').forEach((el) => {
     const name = el.dataset.icon as IconName | undefined;
-    if (name && name in ICONS) {
+    if (name && Object.hasOwn(ICONS, name)) {
       el.innerHTML = ICONS[name];
     }
   });

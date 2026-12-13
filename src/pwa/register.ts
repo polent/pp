@@ -3,15 +3,29 @@ import { registerSW } from 'virtual:pwa-register';
 const UPDATE_THROTTLE_MS = 60_000;
 const PERIODIC_CHECK_MS = 60 * 60 * 1000;
 
-export function initPwaUpdates(): void {
+export interface PwaUpdater {
+  applyPendingUpdate: () => void;
+}
+
+export function initPwaUpdates(
+  canReloadNow: () => boolean = () => true,
+): PwaUpdater {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
-    return;
+    return { applyPendingUpdate: () => {} };
   }
 
   let lastCheckAt = 0;
+  let pendingUpdate = false;
 
-  registerSW({
+  const updateSW = registerSW({
     immediate: false,
+    onNeedReload() {
+      pendingUpdate = true;
+      if (canReloadNow()) {
+        pendingUpdate = false;
+        updateSW(true).catch(() => {});
+      }
+    },
     onRegisteredSW(_swUrl, registration) {
       if (!registration) return;
 
@@ -42,4 +56,13 @@ export function initPwaUpdates(): void {
       }, PERIODIC_CHECK_MS);
     },
   });
+
+  return {
+    applyPendingUpdate() {
+      if (pendingUpdate && canReloadNow()) {
+        pendingUpdate = false;
+        updateSW(true).catch(() => {});
+      }
+    },
+  };
 }

@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="How to care for your PocketPal virtual pet: hardware buttons, LCD icons, life cycle, and offline local-only storage.">
   <meta name="theme-color" content="#A8D5C2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PocketPal">
   <title>How to Use — PocketPal</title>
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -21,19 +24,19 @@
   <meta property="og:url" content="https://pp.polente.de/how-to-use.html">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="de_DE">
-  <meta property="og:image" content="https://pp.polente.de/icons/icon-512.png">
-  <meta property="og:image:secure_url" content="https://pp.polente.de/icons/icon-512.png">
+  <meta property="og:image" content="https://pp.polente.de/og-image.png">
+  <meta property="og:image:secure_url" content="https://pp.polente.de/og-image.png">
   <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="512">
-  <meta property="og:image:height" content="512">
-  <meta property="og:image:alt" content="PocketPal pastel mint retro handheld virtual pet icon with monochrome LCD screen and three rubber buttons">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PocketPal pastel mint retro handheld virtual pet with monochrome pixel LCD screen, three rubber buttons, and offline PWA summary">
 
   <!-- Twitter / X Card -->
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="How to Use — PocketPal Virtual Pet">
   <meta name="twitter:description" content="How to care for your PocketPal virtual pet: hardware buttons, LCD icons, life cycle, and offline local-only storage.">
-  <meta name="twitter:image" content="https://pp.polente.de/icons/icon-512.png">
-  <meta name="twitter:image:alt" content="PocketPal pastel mint retro handheld virtual pet icon with monochrome LCD screen and three rubber buttons">
+  <meta name="twitter:image" content="https://pp.polente.de/og-image.png">
+  <meta name="twitter:image:alt" content="PocketPal pastel mint retro handheld virtual pet with monochrome pixel LCD screen, three rubber buttons, and offline PWA summary">
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
@@ -83,7 +86,7 @@
         "@id": "https://pp.polente.de/how-to-use.html#howto",
         "name": "How to Care for Your PocketPal Virtual Pet",
         "description": "Step-by-step guide to hatching, feeding, playing with, cleaning, and raising your PocketPal virtual pet.",
-        "image": "https://pp.polente.de/icons/icon-512.png",
+        "image": "https://pp.polente.de/og-image.png",
         "inLanguage": ["en", "de"],
         "step": [
           {
@@ -158,7 +161,7 @@
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
 
-  <div class="min-h-screen w-full max-w-md mx-auto flex flex-col gap-gutter-md py-gutter-md px-gutter-md">
+  <div class="min-h-screen min-h-[100dvh] safe-area-shell w-full max-w-md mx-auto flex flex-col gap-gutter-md py-gutter-md px-gutter-md">
 
     <!-- Contextual Header -->
     <header class="w-full flex items-center justify-between gap-gutter-sm">
@@ -170,11 +173,11 @@
       <h1 id="lbl-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">How to Use</h1>
 
       <!-- Language Toggle (EN / DE) -->
-      <div class="inline-flex items-center rounded-full bg-light-surface-container p-0.5 border border-light-outline-variant" role="group" aria-label="Language">
-        <button id="lang-en" type="button" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="min-h-6 px-gutter-sm py-1 rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">
+      <div id="group-lang" class="inline-flex items-center rounded-full bg-light-surface-container p-0.5 border border-light-outline-variant" role="group" aria-label="Language">
+        <button id="lang-en" type="button" aria-pressed="true" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="min-h-6 px-gutter-sm py-1 rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">
           <span data-design-text-token="label-sm">EN</span>
         </button>
-        <button id="lang-de" type="button" data-component-id="chip-action-inactive" data-component-type="chip" data-component-variant="action" class="min-h-6 px-gutter-sm py-1 rounded-full font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+        <button id="lang-de" type="button" aria-pressed="false" data-component-id="chip-action-inactive" data-component-type="chip" data-component-variant="action" class="min-h-6 px-gutter-sm py-1 rounded-full font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
           <span data-design-text-token="label-sm">DE</span>
         </button>
       </div>
@@ -250,6 +253,13 @@
               <p id="ico-stat-d" class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">View age, weight &amp; meters</p>
             </div>
           </div>
+          <div class="flex items-start gap-gutter-sm p-gutter-xs rounded-md bg-lcd-bg/35 col-span-2">
+            <span data-icon="campaign" class="icon-svg text-title-sm text-lcd-pixel shrink-0 mt-0.5" aria-hidden="true"></span>
+            <div>
+              <h3 id="ico-disc-t" class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Discipline</h3>
+              <p id="ico-disc-d" class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Praise or scold to build discipline</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -276,7 +286,7 @@
 
     <footer class="w-full flex items-center justify-between px-gutter-xs pt-gutter-xs font-label text-label-sm text-light-on-surface-variant">
       <span id="lbl-local-only" data-design-text-token="label-sm">100% On-Device • No Server</span>
-      <a id="link-imprint" href="https://polente.de/impressum" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Imprint</a>
+      <a id="link-imprint" href="https://polente.de/impressum" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-6 underline underline-offset-2 hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Imprint</a>
     </footer>
   </div>
 

@@ -31,9 +31,51 @@ export interface LcdStrings {
   bye: string;
   newEgg: string;
   hungryBadge: string;
+  statusNav: string;
+  notifDenied: string;
+  notifUnsupported: string;
+}
+
+export interface AriaCopy {
+  langGroup: string;
+  shellGroup: string;
+  shellMint: string;
+  shellPurple: string;
+  shellBeige: string;
+  shellPink: string;
+  soundOn: string;
+  soundOff: string;
+  notifyEnable: string;
+  notifyEnabled: string;
+  notifyDenied: string;
+  notifyUnsupported: string;
+  help: string;
+  ledAlert: string;
+  lcdIcons: [string, string, string, string, string, string, string];
+  attentionIdle: string;
+  attentionActive: string;
+  btnA: string;
+  btnB: string;
+  btnC: string;
+  installBanner: string;
+  resetPet: string;
+  closeDialog: string;
+  srEgg: string;
+  srDead: string;
+  srSleeping: string;
+  srAwake: string;
+  srSick: string;
+  srHungry: string;
+  srMess: string;
+  srFeedMenu: string;
+  srGamePrompt: string;
+  srGameResult: string;
+  srStatusPage0: string;
+  srStatusPage1: string;
 }
 
 export interface MainCopy {
+  pageTitle: string;
   select: string;
   confirm: string;
   cancel: string;
@@ -53,11 +95,13 @@ export interface MainCopy {
   resetConfirm: string;
   localOnly: string;
   imprint: string;
+  aria: AriaCopy;
   lcd: LcdStrings;
 }
 
 export const I18N: Record<Lang, MainCopy> = {
   en: {
+    pageTitle: 'PocketPal — Retro Virtual Pet',
     select: 'Select',
     confirm: 'Confirm',
     cancel: 'Cancel',
@@ -80,6 +124,43 @@ export const I18N: Record<Lang, MainCopy> = {
     resetConfirm: 'Reset Egg',
     localOnly: '100% On-Device • No Server',
     imprint: 'Imprint',
+    aria: {
+      langGroup: 'Language',
+      shellGroup: 'Shell color',
+      shellMint: 'Pastel Mint',
+      shellPurple: 'Atomic Purple',
+      shellBeige: 'Retro Beige',
+      shellPink: 'Bubblegum Pink',
+      soundOn: 'Mute sound',
+      soundOff: 'Unmute sound',
+      notifyEnable: 'Enable notifications',
+      notifyEnabled: 'Notifications enabled',
+      notifyDenied: 'Notifications blocked in browser settings',
+      notifyUnsupported: 'Notifications not supported in this browser',
+      help: 'How to use',
+      ledAlert: 'Attention LED',
+      lcdIcons: ['Feed', 'Play', 'Clean', 'Medicine', 'Lights', 'Status', 'Discipline'],
+      attentionIdle: 'Attention indicator: idle',
+      attentionActive: 'Attention indicator: care needed',
+      btnA: 'Select (A)',
+      btnB: 'Confirm (B)',
+      btnC: 'Cancel (C)',
+      installBanner: 'Install app banner',
+      resetPet: 'Reset pet',
+      closeDialog: 'Close dialog',
+      srEgg: 'Egg waiting to hatch. Press Confirm (B) or wait.',
+      srDead: 'PocketPal passed away. Press Confirm (B) for a new egg.',
+      srSleeping: 'Sleeping',
+      srAwake: 'Awake',
+      srSick: 'sick',
+      srHungry: 'hungry',
+      srMess: 'needs cleaning',
+      srFeedMenu: 'Feed menu. Selected:',
+      srGamePrompt: 'Mini-game round {round} of 3. Left (A) or Right (B)?',
+      srGameResult: 'Mini-game round {round} of 3: {result}.',
+      srStatusPage0: 'Status page 1: {stage}, age {age} hours, weight {weight} grams, hunger {hunger}%, happiness {happiness}%, energy {energy}%.',
+      srStatusPage1: 'Status page 2: discipline {discipline}%, health {health}%.',
+    },
     lcd: {
       hatching: 'HATCHING!',
       tapB: 'PRESS B!',
@@ -111,9 +192,13 @@ export const I18N: Record<Lang, MainCopy> = {
       bye: 'BYE PAL...',
       newEgg: 'B: NEW EGG',
       hungryBadge: 'FEED!',
+      statusNav: 'A/B: PAGE  C: EXIT',
+      notifDenied: 'BLOCKED',
+      notifUnsupported: 'NO NOTIF',
     },
   },
   de: {
+    pageTitle: 'PocketPal — Retro Haustier',
     select: 'Wahl',
     confirm: 'OK',
     cancel: 'Zurück',
@@ -136,6 +221,43 @@ export const I18N: Record<Lang, MainCopy> = {
     resetConfirm: 'Neues Ei',
     localOnly: '100% Lokal • Kein Server',
     imprint: 'Impressum',
+    aria: {
+      langGroup: 'Sprache',
+      shellGroup: 'Gehäusefarbe',
+      shellMint: 'Pastell-Mint',
+      shellPurple: 'Atomic Lila',
+      shellBeige: 'Retro-Beige',
+      shellPink: 'Kaugummi-Rosa',
+      soundOn: 'Ton ausschalten',
+      soundOff: 'Ton einschalten',
+      notifyEnable: 'Benachrichtigungen aktivieren',
+      notifyEnabled: 'Benachrichtigungen aktiviert',
+      notifyDenied: 'Benachrichtigungen im Browser blockiert',
+      notifyUnsupported: 'Benachrichtigungen in diesem Browser nicht unterstützt',
+      help: 'Anleitung',
+      ledAlert: 'Hinweis-LED',
+      lcdIcons: ['Füttern', 'Spielen', 'Putzen', 'Medizin', 'Licht', 'Status', 'Disziplin'],
+      attentionIdle: 'Hinweis-Anzeige: inaktiv',
+      attentionActive: 'Hinweis-Anzeige: Pflege nötig',
+      btnA: 'Wahl (A)',
+      btnB: 'OK (B)',
+      btnC: 'Zurück (C)',
+      installBanner: 'App-Installationsbanner',
+      resetPet: 'Haustier zurücksetzen',
+      closeDialog: 'Dialog schließen',
+      srEgg: 'Ei wartet aufs Schlüpfen. Drücke OK (B) oder warte.',
+      srDead: 'PocketPal ist verstorben. Drücke OK (B) für ein neues Ei.',
+      srSleeping: 'Schläft',
+      srAwake: 'Wach',
+      srSick: 'krank',
+      srHungry: 'hungrig',
+      srMess: 'muss geputzt werden',
+      srFeedMenu: 'Fütter-Menü. Ausgewählt:',
+      srGamePrompt: 'Minispiel Runde {round} von 3. Links (A) oder Rechts (B)?',
+      srGameResult: 'Minispiel Runde {round} von 3: {result}.',
+      srStatusPage0: 'Status Seite 1: {stage}, Alter {age} Stunden, Gewicht {weight} Gramm, Hunger {hunger}%, Glück {happiness}%, Energie {energy}%.',
+      srStatusPage1: 'Status Seite 2: Disziplin {discipline}%, Gesundheit {health}%.',
+    },
     lcd: {
       hatching: 'SCHLÜPFT!',
       tapB: 'DRÜCK B!',
@@ -167,11 +289,16 @@ export const I18N: Record<Lang, MainCopy> = {
       bye: 'TSCHÜSS...',
       newEgg: 'B: NEUES EI',
       hungryBadge: 'HUNGER!',
+      statusNav: 'A/B: SEITE C: ENDE',
+      notifDenied: 'BLOCKIERT',
+      notifUnsupported: 'KEIN PUSH',
     },
   },
 };
 
 export interface HowToUseCopy {
+  pageTitle: string;
+  langGroup: string;
   back: string;
   title: string;
   secButtons: string;
@@ -186,6 +313,7 @@ export interface HowToUseCopy {
     med: [string, string];
     light: [string, string];
     stat: [string, string];
+    disc: [string, string];
   };
   secLife: string;
   life: [string, string, string];
@@ -195,6 +323,8 @@ export interface HowToUseCopy {
 
 export const HOW_TO_USE_COPY: Record<Lang, HowToUseCopy> = {
   en: {
+    pageTitle: 'How to Use — PocketPal',
+    langGroup: 'Language',
     back: 'Back',
     title: 'How to Use',
     secButtons: '3 Hardware Buttons',
@@ -209,6 +339,7 @@ export const HOW_TO_USE_COPY: Record<Lang, HowToUseCopy> = {
       med: ['Medicine', 'Cure sickness & boost health'],
       light: ['Lights', 'Sleep mode to restore energy'],
       stat: ['Status', 'View age, weight & meters'],
+      disc: ['Discipline', 'Praise or scold to build discipline'],
     },
     secLife: 'Life Cycle & Alerts',
     life: [
@@ -220,6 +351,8 @@ export const HOW_TO_USE_COPY: Record<Lang, HowToUseCopy> = {
     imprint: 'Imprint',
   },
   de: {
+    pageTitle: 'Anleitung — PocketPal',
+    langGroup: 'Sprache',
     back: 'Zurück',
     title: 'Anleitung',
     secButtons: '3 Hardware-Tasten',
@@ -234,6 +367,7 @@ export const HOW_TO_USE_COPY: Record<Lang, HowToUseCopy> = {
       med: ['Medizin', 'Krankheit heilen'],
       light: ['Licht', 'Schlafmodus für Energie'],
       stat: ['Status', 'Alter, Gewicht & Balken'],
+      disc: ['Disziplin', 'Loben oder ermahnen'],
     },
     secLife: 'Lebenszyklus & Alarme',
     life: [

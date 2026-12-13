@@ -60,11 +60,64 @@ function getStageSprite(state: PetState): SpriteBitmap {
   return SPRITES.adult;
 }
 
+export function describeLCD(
+  state: PetState,
+  ui: UiState,
+  now: number = Date.now(),
+): string {
+  const copy = I18N[state.lang];
+  const t = copy.lcd;
+  const a = copy.aria;
+
+  if (ui.mode === 'flash' && now <= ui.flashUntil) {
+    return ui.flashText;
+  }
+  if (ui.mode === 'feedMenu') {
+    const choice = ui.feedChoice === 0 ? t.meal : t.snack;
+    return `${a.srFeedMenu} ${choice}`;
+  }
+  if (ui.mode === 'status') {
+    if (ui.statusPage === 0) {
+      const ageHrs = Math.max(0, Math.floor((now - state.bornAt) / 3600000));
+      return a.srStatusPage0
+        .replace('{stage}', t.stages[state.stage])
+        .replace('{age}', String(ageHrs))
+        .replace('{weight}', String(state.weight))
+        .replace('{hunger}', String(Math.round(state.hunger)))
+        .replace('{happiness}', String(Math.round(state.happiness)))
+        .replace('{energy}', String(Math.round(state.energy)));
+    }
+    return a.srStatusPage1
+      .replace('{discipline}', String(Math.round(state.discipline)))
+      .replace('{health}', String(Math.round(state.health)));
+  }
+  if (ui.mode === 'game') {
+    if (ui.gameResult) {
+      return a.srGameResult
+        .replace('{round}', String(ui.gameRound))
+        .replace('{result}', ui.gameResult === 'win' ? t.win : t.lose);
+    }
+    return a.srGamePrompt.replace('{round}', String(ui.gameRound));
+  }
+  if (state.dead) return a.srDead;
+  if (state.stage === 0) return a.srEgg;
+
+  const parts = [t.stages[state.stage], state.sleeping ? a.srSleeping : a.srAwake];
+  if (state.sick) parts.push(a.srSick);
+  if (!state.sleeping && state.hunger < 25) parts.push(a.srHungry);
+  if (state.poopCount > 0) parts.push(a.srMess);
+  if (ui.selectedIcon >= 0 && ui.selectedIcon < a.lcdIcons.length) {
+    parts.push(a.lcdIcons[ui.selectedIcon]);
+  }
+  return parts.join(', ');
+}
+
 export function renderLCD(
   ctx: CanvasRenderingContext2D,
   state: PetState,
   ui: UiState,
   now: number = Date.now(),
+  reducedMotion: boolean = false,
 ): void {
   ctx.clearRect(0, 0, 96, 72);
 
@@ -87,7 +140,7 @@ export function renderLCD(
 
   if (ui.mode === 'status') {
     if (ui.statusPage === 0) {
-      const ageHrs = Math.floor((now - state.bornAt) / 3600000);
+      const ageHrs = Math.max(0, Math.floor((now - state.bornAt) / 3600000));
       drawTextCenter(ctx, `${t.stage}: ${t.stages[state.stage]}`, 14, 7);
       drawTextCenter(ctx, `${t.age}: ${ageHrs}H  ${t.weight}: ${state.weight}G`, 25, 6);
       drawBar(ctx, t.hungry, state.hunger, 40);
@@ -96,7 +149,7 @@ export function renderLCD(
     } else {
       drawBar(ctx, t.disc, state.discipline, 24);
       drawBar(ctx, t.health, state.health, 42);
-      drawTextCenter(ctx, 'A/B: PAGE  C: EXIT', 64, 6);
+      drawTextCenter(ctx, t.statusNav, 64, 6);
     }
     return;
   }
@@ -117,16 +170,16 @@ export function renderLCD(
   }
 
   if (state.dead) {
-    const floatY = ui.animFrame % 2 === 0 ? 0 : -1;
+    const floatY = !reducedMotion && ui.animFrame % 2 !== 0 ? -1 : 0;
     drawBitmap(ctx, SPRITES.memorial, 32, 16 + floatY, 2);
     drawTextCenter(ctx, t.bye, 56, 7);
     drawTextCenter(ctx, t.newEgg, 67, 6);
     return;
   }
 
-  const bob = ui.animFrame % 2 === 0 ? 0 : -2;
+  const bob = !reducedMotion && ui.animFrame % 2 !== 0 ? -2 : 0;
   if (state.stage === 0) {
-    const wobble = ui.animFrame % 2 === 0 ? -1 : 1;
+    const wobble = reducedMotion ? 0 : ui.animFrame % 2 === 0 ? -1 : 1;
     drawBitmap(ctx, SPRITES.egg, 32 + wobble, 20, 2);
     drawTextCenter(ctx, t.tapB, 64, 7);
     return;
@@ -136,12 +189,12 @@ export function renderLCD(
   drawBitmap(ctx, sprite, 32, 20 + (state.sleeping ? 2 : bob), 2);
 
   if (state.sleeping) {
-    drawTextCenter(ctx, ui.animFrame % 2 === 0 ? 'Z' : 'ZZZ', 16, 8);
+    drawTextCenter(ctx, !reducedMotion && ui.animFrame % 2 === 0 ? 'Z' : 'ZZZ', 16, 8);
   }
   if (state.sick) {
     drawTextCenter(ctx, '+', 16, 10);
   }
-  if (!state.sleeping && state.hunger < 25 && ui.animFrame % 2 === 0) {
+  if (!state.sleeping && state.hunger < 25 && (reducedMotion || ui.animFrame % 2 === 0)) {
     ctx.fillStyle = PIXEL_COLOR;
     ctx.font = 'bold 6px "Red Hat Mono", monospace';
     ctx.textAlign = 'left';

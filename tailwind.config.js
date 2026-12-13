@@ -6,7 +6,7 @@ export default {
     extend: {
       colors: {
         'lcd-bg': '#B8C4A8',
-        'lcd-bg-sleep': '#7C8770',
+        'lcd-bg-sleep': '#93A086',
         'lcd-pixel': '#232B1E',
         'lcd-pixel-ghost': '#A5B297',
         'shell-mint': '#A8D5C2',

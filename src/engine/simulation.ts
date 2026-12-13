@@ -12,17 +12,24 @@ export function applyElapsedTime(
   now: number,
   rng: () => number = Math.random,
 ): SimulationResult {
-  const elapsedSec = Math.max(0, (now - state.lastTick) / 1000);
+  if (state.dead) {
+    return { changed: false, events: [] };
+  }
+
+  if (now < state.lastTick) {
+    state.lastTick = now;
+    if (state.bornAt > now) state.bornAt = now;
+    if (state.zeroHealthAt !== null && state.zeroHealthAt > now) state.zeroHealthAt = now;
+    return { changed: true, events: [] };
+  }
+
+  const elapsedSec = (now - state.lastTick) / 1000;
   if (elapsedSec < 1) {
     return { changed: false, events: [] };
   }
 
   state.lastTick = now;
   const events: SimulationEvent[] = [];
-
-  if (state.dead) {
-    return { changed: true, events };
-  }
 
   if (state.stage === 0) {
     state.eggProgress += elapsedSec;

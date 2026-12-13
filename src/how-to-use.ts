@@ -1,6 +1,6 @@
 import './styles/main.css';
 import { HOW_TO_USE_COPY } from './data/i18n';
-import { loadState, saveState, type Lang } from './engine/state';
+import { loadState, saveState, STORAGE_KEY, type Lang } from './engine/state';
 import { initPwaUpdates } from './pwa/register';
 import { hydrateIcons } from './ui/icons';
 
@@ -18,6 +18,8 @@ function applyLang(lang: Lang, persist: boolean): void {
   const safeLang: Lang = lang === 'de' ? 'de' : 'en';
   const c = HOW_TO_USE_COPY[safeLang];
   document.documentElement.lang = safeLang;
+  document.title = c.pageTitle;
+  document.getElementById('group-lang')?.setAttribute('aria-label', c.langGroup);
 
   setText('#lbl-back', c.back);
   setText('#lbl-title', c.title);
@@ -41,6 +43,8 @@ function applyLang(lang: Lang, persist: boolean): void {
   setText('#ico-light-d', c.icons.light[1]);
   setText('#ico-stat-t', c.icons.stat[0]);
   setText('#ico-stat-d', c.icons.stat[1]);
+  setText('#ico-disc-t', c.icons.disc[0]);
+  setText('#ico-disc-d', c.icons.disc[1]);
   setText('#sec-life', c.secLife);
   setText('#life-1 span:last-child', c.life[0]);
   setText('#life-2 span:last-child', c.life[1]);
@@ -51,6 +55,8 @@ function applyLang(lang: Lang, persist: boolean): void {
   const btnEn = document.getElementById('lang-en');
   const btnDe = document.getElementById('lang-de');
   if (btnEn && btnDe) {
+    btnEn.setAttribute('aria-pressed', String(safeLang === 'en'));
+    btnDe.setAttribute('aria-pressed', String(safeLang === 'de'));
     if (safeLang === 'en') {
       btnEn.className = LANG_ACTIVE_CLASS;
       btnDe.className = LANG_INACTIVE_CLASS;
@@ -75,3 +81,9 @@ applyLang(initialState.lang, false);
 
 document.getElementById('lang-en')?.addEventListener('click', () => applyLang('en', true));
 document.getElementById('lang-de')?.addEventListener('click', () => applyLang('de', true));
+
+window.addEventListener('storage', (e) => {
+  if (e.key !== STORAGE_KEY) return;
+  const latest = loadState();
+  applyLang(latest.lang, false);
+});

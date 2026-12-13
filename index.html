@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PocketPal is a retro 1990s-inspired virtual pet PWA that runs 100% offline on your device with no server required.">
+  <meta name="theme-color" content="#A8D5C2" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PocketPal">
+  <title>PocketPal — Retro Virtual Pet</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="canonical" href="https://pp.polente.de/">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="polent">
+  <meta name="application-name" content="PocketPal">
+  <meta name="keywords" content="PocketPal, virtual pet, retro virtual pet, 1990s handheld game, PWA, offline game, pixel LCD pet, browser pet">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PocketPal">
+  <meta property="og:title" content="PocketPal — Retro Virtual Pet PWA">
+  <meta property="og:description" content="PocketPal is a retro 1990s-inspired virtual pet PWA that runs 100% offline on your device with no server required.">
+  <meta property="og:url" content="https://pp.polente.de/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta property="og:image" content="https://pp.polente.de/icons/icon-512.png">
+  <meta property="og:image:secure_url" content="https://pp.polente.de/icons/icon-512.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="PocketPal pastel mint retro handheld virtual pet icon with monochrome LCD screen and three rubber buttons">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="PocketPal — Retro Virtual Pet PWA">
+  <meta name="twitter:description" content="PocketPal is a retro 1990s-inspired virtual pet PWA that runs 100% offline on your device with no server required.">
+  <meta name="twitter:image" content="https://pp.polente.de/icons/icon-512.png">
+  <meta name="twitter:image:alt" content="PocketPal pastel mint retro handheld virtual pet icon with monochrome LCD screen and three rubber buttons">
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ImageObject",
+        "@id": "https://pp.polente.de/#icon",
+        "url": "https://pp.polente.de/icons/icon-512.png",
+        "contentUrl": "https://pp.polente.de/icons/icon-512.png",
+        "width": 512,
+        "height": 512,
+        "encodingFormat": "image/png",
+        "caption": "PocketPal retro handheld virtual pet icon"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://pp.polente.de/#publisher",
+        "name": "polent",
+        "url": "https://polente.de/impressum",
+        "logo": {
+          "@id": "https://pp.polente.de/#icon"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://pp.polente.de/#website",
+        "name": "PocketPal",
+        "alternateName": "PocketPal Retro Virtual Pet",
+        "url": "https://pp.polente.de/",
+        "inLanguage": ["en", "de"],
+        "publisher": {
+          "@id": "https://pp.polente.de/#publisher"
+        }
+      },
+      {
+        "@type": ["WebApplication", "VideoGame"],
+        "@id": "https://pp.polente.de/#app",
+        "name": "PocketPal",
+        "alternateName": "PocketPal Virtual Pet",
+        "url": "https://pp.polente.de/",
+        "description": "PocketPal is a retro 1990s-inspired virtual pet PWA that runs 100% offline on your device with no server required.",
+        "applicationCategory": "GameApplication",
+        "applicationSubCategory": "Virtual Pet",
+        "genre": ["Virtual Pet", "Simulation", "Retro Game", "Casual"],
+        "playMode": "SinglePlayer",
+        "gamePlatform": ["Web Browser", "Progressive Web App", "iOS", "Android", "Desktop"],
+        "operatingSystem": "Any (iOS, Android, macOS, Windows, Linux)",
+        "browserRequirements": "Requires HTML5 Canvas, localStorage, and Web Audio API",
+        "softwareVersion": "1.0.0",
+        "isAccessibleForFree": true,
+        "inLanguage": ["en", "de"],
+        "license": "https://opensource.org/licenses/MIT",
+        "image": {
+          "@id": "https://pp.polente.de/#icon"
+        },
+        "screenshot": {
+          "@id": "https://pp.polente.de/#icon"
+        },
+        "author": {
+          "@id": "https://pp.polente.de/#publisher"
+        },
+        "publisher": {
+          "@id": "https://pp.polente.de/#publisher"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR",
+          "availability": "https://schema.org/InStock",
+          "url": "https://pp.polente.de/"
+        },
+        "featureList": [
+          "100% offline Progressive Web App with localStorage persistence",
+          "Real-time evolution across Egg, Baby, Teen, and Adult stages",
+          "Three tactile hardware buttons (Select, Confirm, Cancel) and direct LCD icon taps",
+          "Seven care actions: Feed, Play mini-game, Clean, Medicine, Lights, Status, Discipline",
+          "Four switchable pastel and retro shell colors",
+          "8-bit Web Audio API piezo sound effects and haptic vibration feedback",
+          "Full English and German localization"
+        ],
+        "softwareHelp": {
+          "@id": "https://pp.polente.de/how-to-use.html#webpage"
+        },
+        "potentialAction": {
+          "@type": "PlayAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "https://pp.polente.de/",
+            "actionPlatform": [
+              "http://schema.org/DesktopWebPlatform",
+              "http://schema.org/MobileWebPlatform",
+              "http://schema.org/IOSPlatform",
+              "http://schema.org/AndroidPlatform"
+            ]
+          }
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://pp.polente.de/#webpage",
+        "url": "https://pp.polente.de/",
+        "name": "PocketPal — Retro Virtual Pet",
+        "description": "PocketPal is a retro 1990s-inspired virtual pet PWA that runs 100% offline on your device with no server required.",
+        "inLanguage": ["en", "de"],
+        "isPartOf": {
+          "@id": "https://pp.polente.de/#website"
+        },
+        "mainEntity": {
+          "@id": "https://pp.polente.de/#app"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://pp.polente.de/#icon"
+        },
+        "breadcrumb": {
+          "@id": "https://pp.polente.de/#breadcrumb"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://pp.polente.de/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "PocketPal",
+            "item": "https://pp.polente.de/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="min-h-screen w-full flex flex-col items-center justify-between py-gutter-sm px-gutter-md max-w-md mx-auto gap-gutter-sm">
+
+    <!-- Top Outer-Viewport Utility Bar -->
+    <header class="w-full flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+      <!-- Language Toggle (EN / DE) -->
+      <div class="inline-flex items-center rounded-full bg-light-surface-container p-0.5 border border-light-outline-variant" role="group" aria-label="Language">
+        <button id="lang-en" type="button" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" class="px-gutter-sm py-1 rounded-full font-label text-label-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">EN</span>
+        </button>
+        <button id="lang-de" type="button" data-component-id="chip-action-inactive" data-component-type="chip" data-component-variant="action" class="px-gutter-sm py-1 rounded-full font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">DE</span>
+        </button>
+      </div>
+
+      <!-- Shell Color Switcher Pill -->
+      <div class="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container px-gutter-sm py-1 border border-light-outline-variant" role="group" aria-label="Shell color">
+        <button type="button" data-shell="mint" aria-label="Pastel Mint" class="w-4 h-4 rounded-full bg-shell-mint border-2 border-light-on-surface transition-transform duration-button-press active:scale-90"></button>
+        <button type="button" data-shell="purple" aria-label="Atomic Purple" class="w-4 h-4 rounded-full bg-shell-purple border border-light-outline transition-transform duration-button-press active:scale-90"></button>
+        <button type="button" data-shell="beige" aria-label="Retro Beige" class="w-4 h-4 rounded-full bg-shell-beige border border-light-outline transition-transform duration-button-press active:scale-90"></button>
+        <button type="button" data-shell="pink" aria-label="Bubblegum Pink" class="w-4 h-4 rounded-full bg-shell-pink border border-light-outline transition-transform duration-button-press active:scale-90"></button>
+      </div>
+
+      <!-- Sound & Notification Pills -->
+      <div class="flex items-center gap-gutter-xs">
+        <button id="btn-sound" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Toggle sound" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-high active:scale-95 transition-transform duration-button-press">
+          <span id="icon-sound" data-icon="volume_up" class="icon-svg text-title-sm" aria-hidden="true"></span>
+        </button>
+        <button id="btn-notify" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Enable notifications" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-high active:scale-95 transition-transform duration-button-press">
+          <span id="icon-notify" data-icon="notifications_off" class="icon-svg text-title-sm" aria-hidden="true"></span>
+        </button>
+        <a id="btn-help" href="./how-to-use.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="How to use" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-high active:scale-95 transition-transform duration-button-press">
+          <span data-icon="help" class="icon-svg text-title-sm" aria-hidden="true"></span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Centerpiece: Tactile 3D Handheld Device -->
+    <main class="w-full flex flex-col items-center justify-center flex-1 py-gutter-xs">
+      <div class="relative flex flex-col items-center w-full max-w-[320px]">
+
+        <!-- Keychain Metal Loop & Ring -->
+        <div class="flex flex-col items-center -mb-2 z-10" aria-hidden="true">
+          <div class="w-7 h-7 rounded-full border-4 border-light-outline bg-transparent shadow-sm"></div>
+          <div class="w-3 h-3 rounded-sm bg-light-outline-variant border border-light-outline -mt-1"></div>
+        </div>
+
+        <!-- Octagonal Plastic Hardware Casing -->
+        <div id="device-shell" class="device-casing shell-speckle bg-shell-mint w-full pt-gutter-lg pb-gutter-xl px-gutter-lg flex flex-col items-center gap-gutter-md relative transition-colors duration-state-change">
+          <!-- Molded Brand Crest -->
+          <div class="flex items-center justify-between w-full px-gutter-sm">
+            <span class="font-mono text-mono-md tracking-widest uppercase text-light-on-surface/75" data-design-text-token="mono-md">MK-96</span>
+            <h1 class="font-headline text-headline-md tracking-wide text-light-on-surface" data-design-text-token="headline-md">PocketPal</h1>
+            <span id="led-alert" class="w-2.5 h-2.5 rounded-full bg-light-on-surface/20 border border-light-on-surface/30 transition-colors duration-state-change" title="Attention LED"></span>
+          </div>
+
+          <!-- Recessed LCD Bezel -->
+          <div class="lcd-bezel w-full rounded-lg bg-button-rubber p-gutter-sm">
+            <div id="lcd-glass" class="lcd-screen-glass w-full rounded-md bg-lcd-bg p-gutter-xs flex flex-col gap-1 transition-colors duration-state-change">
+              <!-- Top LCD Status Icon Row (Feed, Play, Clean, Medicine) -->
+              <div class="grid grid-cols-4 gap-1 px-1 py-0.5 border-b border-lcd-pixel/20">
+                <button type="button" data-lcd-idx="0" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Feed">
+                  <span data-icon="restaurant" class="icon-svg text-title-sm" aria-hidden="true"></span>
+                </button>
+                <button type="button" data-lcd-idx="1" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Play">
+                  <span data-icon="sports_esports" class="icon-svg text-title-sm" aria-hidden="true"></span>
+                </button>
+                <button type="button" data-lcd-idx="2" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Clean">
+                  <span data-icon="cleaning_services" class="icon-svg text-title-sm" aria-hidden="true"></span>
+                </button>
+                <button type="button" data-lcd-idx="3" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Medicine">
+                  <span data-icon="medical_services" class="icon-svg text-title-sm" aria-hidden="true"></span>
+                </button>
+              </div>
+
+              <!-- Monochrome Pixel-Grid Canvas -->
+              <div class="relative w-full aspect-[4/3] flex items-center justify-center overflow-hidden">
+                <canvas id="lcd-canvas" width="96" height="72" role="img" aria-label="PocketPal monochrome LCD screen" class="w-full h-full"></canvas>
+              </div>
+
+              <!-- Bottom LCD Status Icon Row (Lights, Status, Discipline, Attention) -->
+              <div class="grid grid-cols-4 gap-1 px-1 py-0.5 border-t border-lcd-pixel/20">
+                <button type="button" data-lcd-idx="4" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Lights">
+                  <span data-icon="lightbulb" class="icon-svg text-title-sm" aria-hidden="true"></span>
+                </button>
+                <button type="button" data-lcd-idx="5" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Status">
+                  <span data-icon="monitoring" class="icon-svg text-title-sm" aria-hidden="true"></span>
+                </button>
+                <button type="button" data-lcd-idx="6" class="lcd-icon flex items-center justify-center py-0.5 rounded-sm text-lcd-pixel/35 transition-colors" aria-label="Discipline">
+                  <span data-icon="campaign" class="icon-svg text-title-sm" aria-hidden="true"></span>
+                </button>
+                <div id="lcd-attention" class="flex items-center justify-center py-0.5 text-lcd-pixel/25 transition-colors" aria-label="Attention indicator">
+                  <span data-icon="priority_high" class="icon-svg text-title-sm" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Three Physical Rubber Hardware Buttons (Select, Confirm, Cancel) -->
+          <div class="w-full grid grid-cols-3 gap-gutter-md pt-gutter-sm px-gutter-xs items-start">
+            <div class="flex flex-col items-center gap-gutter-xs">
+              <button id="hw-btn-a" type="button" aria-label="Select (A)" class="rubber-btn w-14 h-14 rounded-full bg-button-rubber hover:bg-button-rubber-highlight flex items-center justify-center text-light-on-primary select-none touch-manipulation">
+                <span class="font-mono text-title-sm tracking-wider" data-design-text-token="title-sm">A</span>
+              </button>
+              <span id="lbl-btn-a" class="font-mono text-mono-md uppercase text-light-on-surface/80" data-design-text-token="mono-md">Select</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-gutter-xs translate-y-2">
+              <button id="hw-btn-b" type="button" aria-label="Confirm (B)" class="rubber-btn w-14 h-14 rounded-full bg-button-rubber hover:bg-button-rubber-highlight flex items-center justify-center text-light-on-primary select-none touch-manipulation">
+                <span class="font-mono text-title-sm tracking-wider" data-design-text-token="title-sm">B</span>
+              </button>
+              <span id="lbl-btn-b" class="font-mono text-mono-md uppercase text-light-on-surface/80" data-design-text-token="mono-md">Confirm</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-gutter-xs">
+              <button id="hw-btn-c" type="button" aria-label="Cancel (C)" class="rubber-btn w-14 h-14 rounded-full bg-button-rubber hover:bg-button-rubber-highlight flex items-center justify-center text-light-on-primary select-none touch-manipulation">
+                <span class="font-mono text-title-sm tracking-wider" data-design-text-token="title-sm">C</span>
+              </button>
+              <span id="lbl-btn-c" class="font-mono text-mono-md uppercase text-light-on-surface/80" data-design-text-token="mono-md">Cancel</span>
+            </div>
+          </div>
+
+          <!-- Tiny Speaker Grille Dots -->
+          <div class="flex items-center gap-1.5 pt-gutter-xs opacity-40" aria-hidden="true">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-on-surface"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-on-surface"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-on-surface"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-light-on-surface"></span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Outer-Viewport PWA Install Banner & Reset -->
+    <footer class="w-full flex flex-col gap-gutter-xs pb-gutter-xs">
+      <!-- COMPONENT: banner-with-action -->
+      <div id="pwa-banner" role="region" aria-label="Install app banner" data-component-id="banner-with-action" data-component-type="banner" data-component-variant="with-action" class="w-full flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span data-icon="install_mobile" class="icon-svg text-light-primary shrink-0 text-[24px]" aria-hidden="true"></span>
+          <div class="min-w-0">
+            <h2 id="pwa-title" class="font-title text-title-sm" data-design-text-token="title-sm">Install PocketPal</h2>
+            <p id="pwa-desc" class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Offline home screen app</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <button id="btn-install" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="h-9 px-gutter-md rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container active:scale-95 transition-transform duration-button-press inline-flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+            <span id="lbl-install" class="font-label text-label-lg" data-design-text-token="label-lg">Install</span>
+          </button>
+          <button id="btn-reset-trigger" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Reset pet" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high">
+            <span data-icon="restart_alt" class="icon-svg text-title-sm" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- On-Device Privacy & Imprint Bar -->
+      <div class="w-full flex items-center justify-between px-gutter-xs font-label text-label-sm text-light-on-surface-variant">
+        <span id="lbl-local-only" data-design-text-token="label-sm">100% On-Device • No Server</span>
+        <a id="link-imprint" href="https://polente.de/impressum" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-light-on-surface transition-colors duration-state-change" data-design-text-token="label-sm">Imprint</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PWA Install Instructions Modal -->
+  <!-- COMPONENT: modal-standard -->
+  <dialog id="modal-install" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="modal-install-title" aria-describedby="modal-install-desc modal-install-body" class="rounded-lg bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant p-gutter-lg max-w-sm w-[90%] shadow-xl backdrop:bg-light-scrim/40">
+    <header class="flex items-start justify-between gap-gutter-md mb-gutter-md">
+      <div>
+        <h2 id="modal-install-title" class="font-headline text-headline-md" data-design-text-token="headline-md">Add to Home Screen</h2>
+        <p id="modal-install-desc" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Fullscreen offline handheld mode</p>
+      </div>
+      <button id="modal-install-close" type="button" aria-label="Close dialog" class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-light-surface-container">
+        <span data-icon="close" class="icon-svg text-title-sm" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div id="modal-install-body" class="mb-gutter-lg flex flex-col gap-gutter-sm">
+      <p id="modal-install-steps" class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md"></p>
+    </div>
+    <footer class="flex justify-end">
+      <button id="modal-install-ok" type="button" class="px-gutter-md py-gutter-sm rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container">
+        <span id="lbl-modal-ok" class="font-label text-label-lg" data-design-text-token="label-lg">Got It</span>
+      </button>
+    </footer>
+  </dialog>
+
+  <!-- Reset Confirmation Modal -->
+  <!-- COMPONENT: modal-alert -->
+  <dialog id="modal-reset" role="alertdialog" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" aria-labelledby="modal-reset-title" aria-describedby="modal-reset-body" class="rounded-lg bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant p-gutter-lg max-w-sm w-[90%] shadow-xl backdrop:bg-light-scrim/40">
+    <header class="mb-gutter-sm">
+      <h2 id="modal-reset-title" class="font-headline text-headline-md" data-design-text-token="headline-md">Reset PocketPal?</h2>
+    </header>
+    <div id="modal-reset-body" class="mb-gutter-lg">
+      <p id="modal-reset-text" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">This hatches a fresh egg and clears your current pet's progress.</p>
+    </div>
+    <footer class="flex justify-end gap-gutter-sm">
+      <button id="modal-reset-cancel" type="button" class="px-gutter-md py-gutter-sm rounded-full bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high">
+        <span id="lbl-reset-cancel" class="font-label text-label-lg" data-design-text-token="label-lg">Keep Pet</span>
+      </button>
+      <button id="modal-reset-confirm" type="button" class="px-gutter-md py-gutter-sm rounded-full bg-light-error text-light-on-error">
+        <span id="lbl-reset-confirm" class="font-label text-label-lg" data-design-text-token="label-lg">Reset Egg</span>
+      </button>
+    </footer>
+  </dialog>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
